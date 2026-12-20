@@ -62,49 +62,52 @@ jobs:
 
   secrets:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.code == 'true'
         with:
           fetch-depth: 0
           submodules: false
           persist-credentials: false
 
       - name: gitleaks
+        if: needs.changes.outputs.code == 'true'
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   actionlint:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
     name: Lint workflows (actionlint)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.code == 'true'
         with:
           submodules: false
           persist-credentials: false
 
       - name: actionlint
+        if: needs.changes.outputs.code == 'true'
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -color
 
   validate:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
     name: Validate Compose and scripts
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.code == 'true'
         with:
           submodules: false
 
       - name: Compose-Datei validieren
+        if: needs.changes.outputs.code == 'true'
         run: |
           cp .env.example .env
           docker compose config --quiet
@@ -112,21 +115,23 @@ jobs:
           rm -f .env
 
       - name: shellcheck
+        if: needs.changes.outputs.code == 'true'
         run: |
           docker run --rm -v "$PWD:/work" -w /work koalaman/shellcheck:v0.10.0 scripts/setup-env.sh
 
   hadolint:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
     name: Lint Dockerfiles
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.code == 'true'
         with:
           submodules: recursive
 
       - name: hadolint
+        if: needs.changes.outputs.code == 'true'
         run: |
           files=$(find . -path ./.git -prune -o -name 'Dockerfile*' -type f -print | sed 's|^\./||' | sort)
           echo "Pruefe:"; echo "$files"
@@ -137,7 +142,6 @@ jobs:
   build:
     name: Build, scan and push ${{ matrix.image }}
     needs: [changes, validate, hadolint]
-    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -190,13 +194,16 @@ jobs:
             os_patch: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.code == 'true'
         with:
           submodules: recursive
 
       - name: Read pinned versions
+        if: needs.changes.outputs.code == 'true'
         run: grep "=" versions.env >> "$GITHUB_ENV"
 
       - name: Resolve image tag
+        if: needs.changes.outputs.code == 'true'
         id: tag
         run: |
           set -a; . ./versions.env; set +a
@@ -205,6 +212,7 @@ jobs:
           VERSION_KEY_NAME: ${{ matrix.version_key }}
 
       - name: Ziel-Tags für den Push bestimmen
+        if: needs.changes.outputs.code == 'true'
         id: pushtags
         run: |
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
@@ -216,7 +224,7 @@ jobs:
           fi
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: matrix.gradle_dir != ''
+        if: (matrix.gradle_dir != '') && needs.changes.outputs.code == 'true'
         with:
           distribution: temurin
           java-version: '25'
@@ -226,12 +234,12 @@ jobs:
             ${{ matrix.gradle_dir }}/**/gradle-wrapper.properties
 
       - name: Build JAR
-        if: matrix.gradle_dir != ''
+        if: (matrix.gradle_dir != '') && needs.changes.outputs.code == 'true'
         working-directory: ${{ matrix.gradle_dir }}
         run: ./gradlew --no-daemon ${{ matrix.gradle_task }} -x test
 
       - name: Lauffaehiges JAR als app.jar bereitstellen
-        if: matrix.app_jar_dir != ''
+        if: (matrix.app_jar_dir != '') && needs.changes.outputs.code == 'true'
         run: |
           src=""
           for f in "${{ matrix.app_jar_dir }}"/*.jar; do
@@ -241,8 +249,10 @@ jobs:
           cp "$src" "${{ matrix.app_jar_dir }}/app.jar"
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        if: needs.changes.outputs.code == 'true'
 
       - name: Build image (local, not pushed)
+        if: needs.changes.outputs.code == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{ matrix.context }}
@@ -258,7 +268,7 @@ jobs:
             VEO_ACCOUNTS_VERSION=${{ env.VEO_ACCOUNTS_VERSION }}
 
       - name: OS-Updates einspielen (apt)
-        if: matrix.os_patch
+        if: (matrix.os_patch) && needs.changes.outputs.code == 'true'
         run: |
           img="ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${{ steps.tag.outputs.tag }}"
           user="$(docker inspect --format '{{.Config.User}}' "$img")"
@@ -267,6 +277,7 @@ jobs:
             -t "$img" "$(mktemp -d)"
 
       - name: Trivy scan (SARIF)
+        if: needs.changes.outputs.code == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${{ steps.tag.outputs.tag }}
@@ -277,13 +288,14 @@ jobs:
           output: trivy-${{ matrix.image }}.sarif
 
       - name: Trivy-Ergebnisse in GitHub Security hochladen
-        if: always()
+        if: (always()) && needs.changes.outputs.code == 'true'
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: trivy-${{ matrix.image }}.sarif
           category: trivy-${{ matrix.image }}
 
       - name: Trivy scan
+        if: needs.changes.outputs.code == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${{ steps.tag.outputs.tag }}
@@ -293,14 +305,14 @@ jobs:
           format: table
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        if: github.event_name == 'push'
+        if: (github.event_name == 'push') && needs.changes.outputs.code == 'true'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push image
-        if: github.event_name == 'push'
+        if: (github.event_name == 'push') && needs.changes.outputs.code == 'true'
         env:
           TARGET_TAGS: ${{ steps.pushtags.outputs.tags }}
         run: |
@@ -311,11 +323,11 @@ jobs:
           done
 
       - name: Install cosign
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') && needs.changes.outputs.code == 'true'
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: SBOM erzeugen (CycloneDX)
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') && needs.changes.outputs.code == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${{ steps.tag.outputs.tag }}
@@ -324,7 +336,7 @@ jobs:
           exit-code: '0'
 
       - name: Image signieren und SBOM attestieren (keyless, Sigstore)
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') && needs.changes.outputs.code == 'true'
         run: |
           ref="ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}"
           digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$ref:${{ steps.tag.outputs.tag }}" | cut -d@ -f2)"
