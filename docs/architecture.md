@@ -1,3 +1,8 @@
+---
+layout: default
+title: Architektur
+---
+
 # Architektur
 
 ## Überblick

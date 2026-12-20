@@ -1,3 +1,8 @@
+---
+layout: default
+title: Sicherheit
+---
+
 # Sicherheit
 
 Diese Seite beschreibt die eingebauten Schutzmaßnahmen, die Lieferkette der Images und Punkte, die am Betrieb liegen.

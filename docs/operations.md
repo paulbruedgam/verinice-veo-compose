@@ -1,3 +1,8 @@
+---
+layout: default
+title: Betrieb
+---
+
 # Betrieb
 
 ## Status prüfen

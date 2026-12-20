@@ -1,3 +1,8 @@
+---
+layout: default
+title: verinice.veo – Docker-Compose-Betrieb
+---
+
 # verinice.veo – Docker-Compose-Betrieb
 
 Diese Dokumentation beschreibt den Betrieb von verinice.veo als Docker-Compose-Stack. Sie ist allgemein gehalten. Platzhalter wie `<domain>` und `<install-dir>` ersetzt du durch deine Werte.

@@ -1,3 +1,8 @@
+---
+layout: default
+title: Konfiguration
+---
+
 # Konfiguration
 
 Alle Einstellungen stehen in der `.env`. Die Vorlage ist `.env.example`. Die `.env` wird nicht ins Git committet.
