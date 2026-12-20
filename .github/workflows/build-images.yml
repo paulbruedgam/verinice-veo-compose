@@ -3,16 +3,7 @@ name: Build images
 on:
   push:
     branches: [main]
-    # Reine Dokumentations-Aenderungen loesen keinen Build aus.
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE'
-      - 'NOTICE'
   pull_request:
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE'
-      - 'NOTICE'
   workflow_dispatch:
 
 permissions:
@@ -26,7 +17,52 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Reine Dokumentations-Aenderungen (*.md, docs/, LICENSE, NOTICE) lassen alle
+  # weiteren Jobs ueberspringen. Uebersprungene Required-Checks zaehlen als erfuellt.
+  changes:
+    name: Änderungen erkennen
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: false
+          persist-credentials: false
+
+      - name: Geaenderte Dateien pruefen
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="$PR_BASE"; head="$PR_HEAD"
+          else
+            base="$PUSH_BEFORE"; head="$HEAD_SHA"
+          fi
+          code=true
+          # Neuer Branch oder manueller Lauf: alles pruefen.
+          if [ "$EVENT_NAME" != "workflow_dispatch" ] && [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ]; then
+            files="$(git diff --name-only "$base" "$head" || echo '__ALL__')"
+            if [ "$files" != "__ALL__" ] && [ -n "$files" ]; then
+              if ! printf '%s\n' "$files" | grep -vE '^(docs/|LICENSE$|NOTICE$)|\.md$' >/dev/null; then
+                code=false
+              fi
+            fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Code-Aenderungen: $code"
+
   secrets:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -43,6 +79,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   actionlint:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     name: Lint workflows (actionlint)
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -56,6 +94,8 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -color
 
   validate:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     name: Validate Compose and scripts
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -76,6 +116,8 @@ jobs:
           docker run --rm -v "$PWD:/work" -w /work koalaman/shellcheck:v0.10.0 scripts/setup-env.sh
 
   hadolint:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     name: Lint Dockerfiles
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -94,7 +136,8 @@ jobs:
 
   build:
     name: Build, scan and push ${{ matrix.image }}
-    needs: [validate, hadolint]
+    needs: [changes, validate, hadolint]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
