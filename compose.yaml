@@ -126,7 +126,7 @@ services:
       # Einzelknoten: Route-Anhang am Sticky-Session-Cookie nicht noetig (veraltete Option)
       KC_SPI_STICKY_SESSION_ENCODER_INFINISPAN_SHOULD_ATTACH_ROUTE: "false"
       # Veraltete, standardmaessig aktive Features aus; der Realm nutzt keine Identity Provider
-      KC_FEATURES_DISABLED: identity-brokering-api:v1,twitter-broker:v1
+      KC_FEATURES_DISABLED: identity-brokering-api,twitter-broker
       KC_PROXY_HEADERS: xforwarded
       # Datenbank: eigenes Schema in Postgres (Datenbank 'keycloak', siehe deploy/db/init)
       KC_DB: postgres
