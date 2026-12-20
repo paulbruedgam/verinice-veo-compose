@@ -42,7 +42,8 @@ get_kv() {
 }
 
 # Secrets erzeugen, wenn noch Platzhalter oder leer
-for key in POSTGRES_PASSWORD RABBITMQ_PASSWORD KC_BOOTSTRAP_ADMIN_PASSWORD VEO_FORMS_ETAG_SALT; do
+for key in POSTGRES_PASSWORD RABBITMQ_PASSWORD KC_BOOTSTRAP_ADMIN_PASSWORD VEO_FORMS_ETAG_SALT \
+    VEO_API_KEYS_UNIT_COUNT VEO_API_KEYS_SYSTEM_MESSAGES VEO_API_KEYS_DOMAIN_TEMPLATE_UPLOAD VEO_API_KEYS_CREATE_DOMAINS; do
   current="$(get_kv "$key")"
   if [[ -z "$current" || "$current" == "$PLACEHOLDER" ]]; then
     set_kv "$key" "$(openssl rand -hex 24)"
