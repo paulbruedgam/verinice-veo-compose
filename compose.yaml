@@ -164,6 +164,8 @@ services:
       VEO_API_KEYS_SYSTEM_MESSAGES: ${VEO_API_KEYS_SYSTEM_MESSAGES:?set in .env}
       VEO_API_KEYS_DOMAIN_TEMPLATE_UPLOAD: ${VEO_API_KEYS_DOMAIN_TEMPLATE_UPLOAD:?set in .env}
       VEO_API_KEYS_CREATE_DOMAINS: ${VEO_API_KEYS_CREATE_DOMAINS:?set in .env}
+      # Pflicht: Salt fuer ETags des Backends (veo.etag.salt, mind. 10 Zeichen)
+      VEO_ETAG_SALT: ${VEO_ETAG_SALT:?set in .env}
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
