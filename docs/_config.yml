@@ -1,0 +1,11 @@
+title: verinice.veo Compose
+description: Handbuch für den Betrieb von verinice.veo mit Docker Compose
+theme: null
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false
+markdown: kramdown
+kramdown:
+  input: GFM

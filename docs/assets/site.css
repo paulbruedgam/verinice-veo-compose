@@ -1,0 +1,112 @@
+/* Design-Tokens aus dem Design-System, Lesebereich (hell) */
+:root {
+  --surface: #F7F5F0;
+  --surface-raised: #FFFFFF;
+  --surface-tint: #F1EDE6;
+  --ink: #0F1E33;
+  --ink-muted: #3B4A5E;
+  --line: #D9D3C6;
+  --accent: #B34A00;
+  --link: #B34A00;
+  --action: #0F1E33;
+  --on-action: #F7F5F0;
+  --focus: #B34A00;
+  --info: #2F5D8C;
+  --info-soft: #E2EAF3;
+  --radius-control: 6px;
+  --radius-surface: 8px;
+  --sans: "IBM Plex Sans", Aptos, "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, "Cascadia Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--surface); }
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 28px;
+  font-weight: 400;
+}
+
+a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+.skip {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--action); color: var(--on-action);
+  padding: 8px 16px; border-radius: var(--radius-control);
+}
+.skip:focus { left: 16px; top: 16px; z-index: 10; }
+
+/* Kopf */
+.kopf { border-bottom: 1px solid var(--line); background: var(--surface-raised); }
+.kopf-inhalt {
+  max-width: 960px; margin: 0 auto; padding: 16px 24px;
+  display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between;
+}
+.marke {
+  font-family: var(--mono); font-weight: 500; font-size: 12px; line-height: 16px;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); text-decoration: none;
+}
+nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+nav a { color: var(--ink); text-decoration: none; font-size: 15px; line-height: 24px; }
+nav a:hover { color: var(--link); text-decoration: underline; }
+
+/* Inhalt */
+.inhalt { max-width: 760px; margin: 0 auto; padding: 48px 24px 64px; }
+
+h1, h2, h3 { color: var(--ink); font-weight: 600; }
+h1 { font-size: 36px; line-height: 44px; letter-spacing: -0.015em; margin: 0 0 24px; }
+h2 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; margin: 48px 0 16px; padding-top: 24px; border-top: 1px solid var(--line); }
+h3 { font-size: 22px; line-height: 30px; margin: 32px 0 12px; }
+h1 + p { font-size: 19px; line-height: 30px; color: var(--ink-muted); }
+
+p, ul, ol { margin: 0 0 24px; }
+li + li { margin-top: 8px; }
+
+code, pre, kbd { font-family: var(--mono); font-size: 14px; line-height: 22px; }
+code {
+  background: var(--surface-tint); color: var(--ink);
+  padding: 1px 6px; border-radius: 4px;
+}
+pre {
+  background: var(--surface-raised); border: 1px solid var(--line);
+  border-radius: var(--radius-surface); padding: 16px; overflow-x: auto; margin: 0 0 24px;
+}
+pre code { background: none; padding: 0; border-radius: 0; }
+
+/* Hinweise als Infobox */
+blockquote {
+  margin: 0 0 24px; padding: 16px 20px;
+  background: var(--info-soft); color: var(--ink);
+  border-left: 4px solid var(--info); border-radius: var(--radius-surface);
+}
+blockquote p:last-child { margin-bottom: 0; }
+
+/* Tabellen: eckig, auf Papierweiß */
+table {
+  width: 100%; border-collapse: collapse; margin: 0 0 24px;
+  background: var(--surface-raised); font-size: 15px; line-height: 24px;
+}
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--surface-tint); font-weight: 600; }
+
+hr { border: 0; border-top: 1px solid var(--line); margin: 48px 0; }
+
+.fuss {
+  max-width: 960px; margin: 0 auto; padding: 24px;
+  border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 13px; line-height: 20px;
+}
+.fuss p { margin: 0; }
+
+@media (max-width: 600px) {
+  body { font-size: 16px; line-height: 26px; }
+  h1 { font-size: 28px; line-height: 36px; }
+  h2 { font-size: 24px; line-height: 32px; }
+}
