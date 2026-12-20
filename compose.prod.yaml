@@ -34,6 +34,12 @@ services:
       - ./deploy/traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
       - letsencrypt:/letsencrypt
 
+  veo-rest:
+    # Produktion: API-Dokumentation (Swagger UI, /v3/api-docs) nicht oeffentlich ausliefern
+    environment:
+      SPRINGDOC_API_DOCS_ENABLED: "false"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+
   keycloak:
     # Produktion: kein start-dev. TLS endet am Proxy, daher HTTP im internen Netz erlauben.
     command: start --import-realm
