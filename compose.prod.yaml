@@ -17,10 +17,26 @@ services:
       - --log.level=INFO
       # HTTP -> HTTPS
       - --entrypoints.web.address=:80
+      - --entrypoints.web.http.encodedCharacters.allowEncodedSlash=true
+      - --entrypoints.web.http.encodedCharacters.allowEncodedBackSlash=true
+      - --entrypoints.web.http.encodedCharacters.allowEncodedNullCharacter=true
+      - --entrypoints.web.http.encodedCharacters.allowEncodedSemicolon=true
+      - --entrypoints.web.http.encodedCharacters.allowEncodedPercent=true
+      - --entrypoints.web.http.encodedCharacters.allowEncodedQuestionMark=true
+      - --entrypoints.web.http.encodedCharacters.allowEncodedHash=true
+      - --entrypoints.web.http.aliasHeadersStrategy=delete
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
       # HTTPS mit Sicherheits-Headern und Zertifikat von Let's Encrypt
       - --entrypoints.websecure.address=:443
+      - --entrypoints.websecure.http.encodedCharacters.allowEncodedSlash=true
+      - --entrypoints.websecure.http.encodedCharacters.allowEncodedBackSlash=true
+      - --entrypoints.websecure.http.encodedCharacters.allowEncodedNullCharacter=true
+      - --entrypoints.websecure.http.encodedCharacters.allowEncodedSemicolon=true
+      - --entrypoints.websecure.http.encodedCharacters.allowEncodedPercent=true
+      - --entrypoints.websecure.http.encodedCharacters.allowEncodedQuestionMark=true
+      - --entrypoints.websecure.http.encodedCharacters.allowEncodedHash=true
+      - --entrypoints.websecure.http.aliasHeadersStrategy=delete
       - --entrypoints.websecure.http.tls.certresolver=le
       - --entrypoints.websecure.http.middlewares=veo-security@file
       - --certificatesresolvers.le.acme.email=${VEO_ACME_EMAIL:?set in .env}
