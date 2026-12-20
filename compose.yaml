@@ -275,6 +275,8 @@ services:
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
       SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       VEO_FORMS_ETAG_SALT: ${VEO_FORMS_ETAG_SALT:?set in .env}
+      # Pflicht: API-Key fuer den Upload von Formular-Vorlagen (Spring-Property veo.forms.auth.apiKeys.formTemplateBundleUpload)
+      VEO_FORMS_AUTH_APIKEYS_FORMTEMPLATEBUNDLEUPLOAD: ${VEO_FORMS_AUTH_APIKEYS_FORMTEMPLATEBUNDLEUPLOAD:?set in .env}
     volumes:
       - ./deploy/config/forms.properties:/app/config/application.properties:ro
     labels:
