@@ -159,6 +159,11 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/veo
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      # veo.api-keys.* sind Pflicht (ohne sie bricht der Start ab). Werte nur aus der .env.
+      VEO_API_KEYS_UNIT_COUNT: ${VEO_API_KEYS_UNIT_COUNT:?set in .env}
+      VEO_API_KEYS_SYSTEM_MESSAGES: ${VEO_API_KEYS_SYSTEM_MESSAGES:?set in .env}
+      VEO_API_KEYS_DOMAIN_TEMPLATE_UPLOAD: ${VEO_API_KEYS_DOMAIN_TEMPLATE_UPLOAD:?set in .env}
+      VEO_API_KEYS_CREATE_DOMAINS: ${VEO_API_KEYS_CREATE_DOMAINS:?set in .env}
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
@@ -270,6 +275,8 @@ services:
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
       SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       VEO_FORMS_ETAG_SALT: ${VEO_FORMS_ETAG_SALT:?set in .env}
+      # Pflicht: API-Key fuer den Upload von Formular-Vorlagen (Spring-Property veo.forms.auth.apiKeys.formTemplateBundleUpload)
+      VEO_FORMS_AUTH_APIKEYS_FORMTEMPLATEBUNDLEUPLOAD: ${VEO_FORMS_AUTH_APIKEYS_FORMTEMPLATEBUNDLEUPLOAD:?set in .env}
     volumes:
       - ./deploy/config/forms.properties:/app/config/application.properties:ro
     labels:
