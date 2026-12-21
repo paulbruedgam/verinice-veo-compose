@@ -317,6 +317,8 @@ services:
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
       SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       VEO_ACCOUNTS_KEYCLOAK_CLIENTS_SERVICE_SECRET: ${VEO_ACCOUNTS_KEYCLOAK_CLIENTS_SERVICE_SECRET:?set in .env}
+      # API-Key fuer POST /clients und POST /initial. Ohne eigenen Wert greift der Default "3" aus application.properties.
+      VEO_ACCOUNTS_AUTH_APIKEYS_CLIENTINIT: ${VEO_ACCOUNTS_AUTH_APIKEYS_CLIENTINIT:?set in .env}
     volumes:
       - ./deploy/config/accounts.properties:/app/config/application.properties:ro
     labels:
