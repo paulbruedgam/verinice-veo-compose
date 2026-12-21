@@ -41,6 +41,17 @@ Die Fehlermeldung nennt nur den ersten fehlenden Wert. Es können weitere folgen
 
 ## Keycloak
 
+### `Failed to find LOGIN theme veo-on-prem, using built-in themes`
+
+**Ursache:** Die Realm-Vorlage verweist auf ein Theme, das es im Image nicht gibt. Keycloak fällt auf die eingebauten Themes zurück. Der Login funktioniert trotzdem, der Eintrag bleibt aber im Log.
+
+**Lösung:** Die Vorlage nutzt jetzt die eingebauten Themes (Login `keycloak`, Account `keycloak.v3`, E-Mail `keycloak`). Auf einer bestehenden Installation, deren Realm schon importiert ist, ändert die Vorlage nichts. Dort in der Admin-Konsole umstellen:
+
+1. **Realm settings → Themes**: Login theme `keycloak`, Account theme `keycloak.v3`, Email theme `keycloak`, speichern.
+2. **Clients → veo-on-premise → Advanced**: Login theme auf den Standard setzen, falls dort noch `veo-on-prem` steht.
+
+> **Screenshot-Platzhalter:** Realm settings → Themes in der Admin-Konsole.
+
 ### `hostname is not configured`
 
 **Ursache:** Im Produktionsmodus (`start`) fehlt der Hostname. Die alte Option `KC_HOSTNAME_URL` reicht nicht.
@@ -71,6 +82,17 @@ Die Fehlermeldung nennt nur den ersten fehlenden Wert. Es können weitere folgen
 
 **Lösung:** Das aktuelle Secret in Keycloak unter **Clients → veo-accounts → Credentials** kopieren, in die `.env` eintragen und `veo-accounts` neu starten. Details in [Konfiguration](configuration.md#client-secret-veo-accounts).
 
+### `Expected 1 client for the account. Got 0.` (veo-rest)
+
+**Ursache:** veo-rest liest die Mandanten-ID aus den Gruppen im Token. Der Benutzer muss genau einer Gruppe `/veo_client:<UUID>` angehören.
+
+- `Got 0`: der Benutzer ist in keiner `veo_client`-Gruppe, oder der Aufruf kommt von einem Service-Account (z. B. `veo-accounts`) ohne Benutzergruppen.
+- `Got 2`: der Benutzer ist in zwei Gruppen.
+
+**Lösung:** In der Admin-Konsole unter **Users → <Benutzer> → Groups** genau eine `veo_client:`-Gruppe zuordnen (**Join Group**) bzw. überzählige entfernen (**Leave**). Danach neu anmelden, da ein altes Token die alten Gruppen behält.
+
+> **Screenshot-Platzhalter:** Benutzer → Groups mit einer `veo_client:`-Gruppe.
+
 ### Admin-Anmeldung mit dem Benutzer aus der `.env` schlägt fehl
 
 **Ursache:** Der Bootstrap-Admin wird nur bei einer leeren Datenbank angelegt. Existiert schon ein Admin, bleibt der alte gültig.
@@ -85,7 +107,24 @@ Diese Warnungen blockieren den Betrieb nicht. Sie lassen sich über die Option `
 
 ### 502 Bad Gateway
 
-**Ursache:** Traefik findet die Route, der Zieldienst antwortet aber nicht. Meist ist der Dienst abgestürzt oder startet gerade neu.
+**Ursache:** Traefik findet die Route, der Zieldienst antwortet aber nicht. Das kann sein:
+
+- der Dienst ist abgestürzt oder startet gerade neu
+- der Port im Traefik-Label passt nicht zu dem Port, auf dem der Container lauscht
+
+**Beispiel aus der Praxis (`/` → veo-web):** Der nginx im Image lauscht auf Port 5000, das Label stand auf 80. Traefik fand die Route, aber niemand antwortete. Ergebnis: 502. Der Port steht in der Konfiguration des Containers:
+
+```bash
+docker compose -f compose.yaml -f compose.prod.yaml exec veo-web grep -n listen /etc/nginx/conf.d/custom.conf
+```
+
+Stimmt der Port nicht mit dem Label `traefik.http.services.<dienst>.loadbalancer.server.port` überein, das Label in `compose.yaml` anpassen und den Dienst neu erstellen:
+
+```bash
+docker compose -f compose.yaml -f compose.prod.yaml up -d veo-web
+```
+
+> **Screenshot-Platzhalter:** Traefik-Dashboard oder `docker compose ps` mit dem Dienst im Status `running`.
 
 **Prüfung:**
 

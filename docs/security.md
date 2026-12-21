@@ -37,6 +37,7 @@ Diese Seite beschreibt die eingebauten Schutzmaßnahmen, die Lieferkette der Ima
 - Die Setup-Skripte erzeugen zufällige Werte für Passwörter, API-Keys und Salts.
 - Die Realm-Vorlage enthält keine Client-Secrets. Keycloak erzeugt sie beim Import.
 - Die API-Dokumentation (SpringDoc) lässt sich nicht über die Spring-Konfiguration abschalten, ohne den Start von veo-rest zu brechen. Siehe [Fehlerbehebung](troubleshooting.md).
+- Die Swagger-Oberfläche lässt sich mit `springdoc.swagger-ui.enabled=false` abschalten. Dieser Schalter betrifft nur die Oberfläche, nicht die API-Dokumentation selbst.
 
 ## Lieferkette
 
