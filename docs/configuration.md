@@ -55,6 +55,7 @@ Diese Werte müssen gesetzt sein, sonst startet der jeweilige Dienst nicht:
 | `VEO_FORMS_ETAG_SALT` | veo-forms | Salt für ETags |
 | `VEO_FORMS_AUTH_APIKEYS_FORMTEMPLATEBUNDLEUPLOAD` | veo-forms | API-Key für den Upload von Formularvorlagen |
 | `VEO_ACCOUNTS_KEYCLOAK_CLIENTS_SERVICE_SECRET` | veo-accounts | Client-Secret des Keycloak-Clients `veo-accounts` |
+| `VEO_ACCOUNTS_AUTH_APIKEYS_CLIENTINIT` | veo-accounts | API-Key für `POST /clients` und `POST /initial`. Pflicht. |
 
 Alle API-Keys und Salts erzeugt das Setup-Skript zufällig. Das Client-Secret kommt aus Keycloak, siehe unten.
 
@@ -84,7 +85,7 @@ Nach einem Zurücksetzen der Keycloak-Datenbank ändert sich das Secret. Die `.e
 - Keycloak ersetzt `${env.*}`-Platzhalter beim Import nicht. Deshalb läuft die Ersetzung vorher.
 - Nach einer Domain-Änderung `scripts/setup-env.sh` erneut ausführen.
 - Der Realm wird nur importiert, wenn er in der Datenbank noch nicht existiert.
-- Die Vorlage enthält keine Benutzer. Jeder Benutzer braucht genau eine Gruppe `veo_client:<UUID>`. Der Gruppen-Mapper ist am Client `veo-on-premise` mit `full.path` eingerichtet, sodass der volle Pfad im Token steht.
+- Die Vorlage enthält keine Benutzer und keine Mandanten-Gruppen. Mandanten entstehen über die Accounts-API (`POST /clients`), siehe [Betrieb](operations.md#benutzer-und-admins-anlegen). Jeder Benutzer braucht genau eine Gruppe `veo_client:<UUID>`. Der Gruppen-Mapper ist am Client `veo-on-premise` mit `full.path` eingerichtet, sodass der volle Pfad im Token steht.
 - Die Themes sind eingebaute Keycloak-Themes. Eigene Themes müssten ins Image.
 
 > **Screenshot-Platzhalter:** Clients → veo-on-premise → Client scopes / Mappers.
