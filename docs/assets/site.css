@@ -3,6 +3,13 @@
   --surface: #F7F5F0;
   --surface-raised: #FFFFFF;
   --surface-tint: #F1EDE6;
+  --nachtblau: #0F1E33;
+  --marineblau: #1D3557;
+  --papierweiss: #F7F5F0;
+  --stahlblau: #2F5D8C;
+  --signalorange: #FF7A1A;
+  --buehne-muted: #B8C4D4;
+  --buehne-line: #2A4166;
   --ink: #0F1E33;
   --ink-muted: #3B4A5E;
   --line: #D9D3C6;
@@ -45,27 +52,36 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 .skip:focus { left: 16px; top: 16px; z-index: 10; }
 
 /* Kopf */
-.kopf { border-bottom: 1px solid var(--line); background: var(--surface-raised); }
+.kopf { background: var(--nachtblau); border-bottom: 1px solid var(--buehne-line); }
 .kopf-inhalt {
   max-width: 960px; margin: 0 auto; padding: 16px 24px;
   display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between;
 }
 .marke {
   font-family: var(--mono); font-weight: 500; font-size: 12px; line-height: 16px;
-  letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); text-decoration: none;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--signalorange); text-decoration: none;
 }
 nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-nav a { color: var(--ink); text-decoration: none; font-size: 15px; line-height: 24px; }
-nav a:hover { color: var(--link); text-decoration: underline; }
+nav a { color: var(--papierweiss); text-decoration: none; font-size: 15px; line-height: 24px; }
+nav a:hover { color: var(--signalorange); text-decoration: underline; }
 
-/* Inhalt */
+/* Bühne: dunkler Seitenkopf */
+.buehne { background: var(--nachtblau); color: var(--papierweiss); border-bottom: 4px solid var(--signalorange); }
+.buehne-inhalt { max-width: 760px; margin: 0 auto; padding: 56px 24px 48px; }
+.buehne .label { font-family: var(--mono); font-weight: 500; font-size: 12px; line-height: 16px;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--signalorange); margin: 0 0 16px; }
+.seitentitel { color: var(--papierweiss); font-size: 36px; line-height: 44px; letter-spacing: -0.015em; font-weight: 600; margin: 0; }
+
+/* Inhalt (Lesebereich, hell) */
 .inhalt { max-width: 760px; margin: 0 auto; padding: 48px 24px 64px; }
+.inhalt > h1:first-child { display: none; }
+.inhalt > h2:first-child, .inhalt > hr:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.inhalt > p:first-child { font-size: 19px; line-height: 30px; color: var(--ink-muted); }
 
 h1, h2, h3 { color: var(--ink); font-weight: 600; }
 h1 { font-size: 36px; line-height: 44px; letter-spacing: -0.015em; margin: 0 0 24px; }
 h2 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; margin: 48px 0 16px; padding-top: 24px; border-top: 1px solid var(--line); }
 h3 { font-size: 22px; line-height: 30px; margin: 32px 0 12px; }
-h1 + p { font-size: 19px; line-height: 30px; color: var(--ink-muted); }
 
 p, ul, ol { margin: 0 0 24px; }
 li + li { margin-top: 8px; }
@@ -76,10 +92,10 @@ code {
   padding: 1px 6px; border-radius: 4px;
 }
 pre {
-  background: var(--surface-raised); border: 1px solid var(--line);
+  background: var(--marineblau); color: var(--papierweiss);
   border-radius: var(--radius-surface); padding: 16px; overflow-x: auto; margin: 0 0 24px;
 }
-pre code { background: none; padding: 0; border-radius: 0; }
+pre code { background: none; color: inherit; padding: 0; border-radius: 0; }
 
 /* Hinweise als Infobox */
 blockquote {
@@ -100,13 +116,13 @@ th { background: var(--surface-tint); font-weight: 600; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 48px 0; }
 
 .fuss {
-  max-width: 960px; margin: 0 auto; padding: 24px;
-  border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 13px; line-height: 20px;
+  background: var(--nachtblau); color: var(--buehne-muted); font-size: 13px; line-height: 20px;
+  border-top: 1px solid var(--buehne-line);
 }
-.fuss p { margin: 0; }
+.fuss p { max-width: 960px; margin: 0 auto; padding: 24px; }
 
 @media (max-width: 600px) {
   body { font-size: 16px; line-height: 26px; }
-  h1 { font-size: 28px; line-height: 36px; }
+  .seitentitel { font-size: 28px; line-height: 36px; }
   h2 { font-size: 24px; line-height: 32px; }
 }
