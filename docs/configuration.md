@@ -84,6 +84,10 @@ Nach einem Zurücksetzen der Keycloak-Datenbank ändert sich das Secret. Die `.e
 - Keycloak ersetzt `${env.*}`-Platzhalter beim Import nicht. Deshalb läuft die Ersetzung vorher.
 - Nach einer Domain-Änderung `scripts/setup-env.sh` erneut ausführen.
 - Der Realm wird nur importiert, wenn er in der Datenbank noch nicht existiert.
+- Die Vorlage enthält keine Benutzer. Jeder Benutzer braucht genau eine Gruppe `veo_client:<UUID>`. Der Gruppen-Mapper ist am Client `veo-on-premise` mit `full.path` eingerichtet, sodass der volle Pfad im Token steht.
+- Die Themes sind eingebaute Keycloak-Themes. Eigene Themes müssten ins Image.
+
+> **Screenshot-Platzhalter:** Clients → veo-on-premise → Client scopes / Mappers.
 
 ## Keycloak-Datenbank
 

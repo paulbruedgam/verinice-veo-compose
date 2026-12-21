@@ -66,7 +66,9 @@ Meldet `psql` `already exists`, ist alles in Ordnung.
 
 1. Keycloak-Admin-Konsole unter `<VEO_PUBLIC_URL>/auth/admin/` öffnen.
 2. Mit dem Benutzer aus `KC_BOOTSTRAP_ADMIN_USERNAME` und dem Passwort aus der `.env` anmelden. Der Bootstrap-Admin wird nur angelegt, wenn in der Datenbank noch kein Admin existiert. Siehe [Betrieb](operations.md#admin-zugang).
-3. Im Realm `verinice-veo` die Benutzer anlegen.
+3. Im Realm `verinice-veo` die Benutzer anlegen. Jeder Benutzer braucht genau eine Gruppe `veo_client:<UUID>`, sonst lehnt veo-rest die Anmeldung ab (siehe [Fehlerbehebung](troubleshooting.md#expected-1-client-for-the-account-got-0-veo-rest)).
+
+   > **Screenshot-Platzhalter:** Benutzer → Groups → Join Group.
 4. Das Client-Secret des Clients `veo-accounts` aus Keycloak in die `.env` übernehmen, danach `veo-accounts` neu starten. Details in [Konfiguration](configuration.md#client-secret-veo-accounts).
 
 ## Update auf eine neue Version
