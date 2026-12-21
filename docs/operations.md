@@ -170,7 +170,7 @@ Gruppen für Kontoverwalter und Lizenz-Admins vergibt die API nicht. Das passier
 2. Gewünschte Gruppe wählen:
    - `veo-userclass/veo-accountmanagers` für Kontoverwalter
    - `veo-userclass/veo-admin` für Lizenz-Admins (nur nach bewusster Entscheidung, siehe Sicherheit)
-3. Zusätzlich muss der Benutzer genau eine Mandanten-Gruppe `veo_client:<UUID>` haben. Die Gruppe entsteht mit Schritt 1 nicht automatisch im Realm. Prüfen, dass sie vorhanden ist. Bei fehlendem Eintrag bitte die API-Anlage nutzen.
+3. Zusätzlich muss der Benutzer genau eine Mandanten-Gruppe `veo_client:<UUID>` haben. Die Gruppe legt Schritt 1 automatisch an, samt Attributen `maxUsers` und `maxUnits`. Den Nutzer dieser Gruppe zuordnen, die Gruppe nicht umbenennen.
 4. Danach neu anmelden. Ein altes Token behält die alten Gruppen.
 
 > **Screenshot-Platzhalter:** Users → Groups → Join Group mit der Gruppe `veo-accountmanagers`.
