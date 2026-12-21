@@ -25,6 +25,12 @@
       </nav>
     </div>
   </header>
+  <section class="buehne">
+    <div class="buehne-inhalt">
+      <p class="label">{{ site.title }} · Handbuch</p>
+      {% if page.title %}<h1 class="seitentitel">{{ page.title }}</h1>{% endif %}
+    </div>
+  </section>
   <main id="inhalt" class="inhalt">
     {{ content }}
   </main>
