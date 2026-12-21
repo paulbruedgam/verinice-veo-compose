@@ -74,6 +74,124 @@ Der Bootstrap-Admin aus `KC_BOOTSTRAP_ADMIN_USERNAME` wird nur angelegt, wenn di
 
 Die Datenbank für Keycloak zurückzusetzen ist die letzte Option. Dabei gehen alle Keycloak-Benutzer und Clients verloren. Vorher die Konfiguration sichern.
 
+## Benutzer und Admins anlegen
+
+Benutzer legen wir über die Accounts-API an. Die Keycloak-Admin-Konsole ist nur der Notfallweg, siehe unten. Der manuelle Weg umgeht Nutzerlimit und Gruppenlogik und hat schon zu Fehlern geführt.
+
+Alle Aufrufe gehen über die öffentliche Adresse, Traefik entfernt den Präfix `/api/accounts`:
+
+```
+https://<domain>/api/accounts/...
+```
+
+> **Screenshot-Platzhalter:** Übersicht der Rollen im Realm `verinice-veo` (Groups → veo-userclass).
+
+### Begriffe
+
+| Begriff | Bedeutung |
+|---|---|
+| Mandant (Client) | Ein Mandant hat eine Gruppe `veo_client:<UUID>`, Nutzerlimit `maxUsers` und Einheitenlimit `maxUnits`. |
+| Erstadmin | Der erste Nutzer eines Mandanten. Er erhält `veo-write-access` und `veo-accountmanagers`. |
+| Kontoverwalter | Mitglied von `veo-userclass/veo-accountmanagers`. Darf Nutzer anlegen, ändern und löschen. |
+| Mandanten-Admin | Oberbegriff für Erstadmin und Kontoverwalter. |
+| Lizenz-Admin | Mitglied von `veo-userclass/veo-admin`. Darf den Lizenzschlüssel setzen (`license-key:set`). Die API vergibt diese Gruppe nicht. |
+
+### 1. Mandant anlegen
+
+Der Aufruf braucht den Initial-Schlüssel aus der `.env` (`VEO_ACCOUNTS_AUTH_APIKEYS_CLIENTINIT`) im Header `X-API-KEY`.
+
+```bash
+curl -sS -X POST "https://<domain>/api/accounts/clients" \
+  -H "X-API-KEY: <init-key>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "<mandant-name>",
+    "maxUsers": 10,
+    "maxUnits": 1000,
+    "domainProducts": {
+      "<domain-name>": ["<profil-name>"]
+    }
+  }'
+```
+
+Die Antwort enthält die UUID des Mandanten. Sie wird für alle weiteren Schritte gebraucht.
+
+### 2. Erstadmin anlegen
+
+Nur möglich, solange der Mandant noch keinen Nutzer hat. Sonst kommt `409 Conflict`.
+
+```bash
+curl -sS -X POST "https://<domain>/api/accounts/initial" \
+  -H "X-API-KEY: <init-key>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "clientId": "<client-uuid>",
+    "username": "<benutzername>",
+    "emailAddress": "<adresse@example.org>",
+    "firstName": "<vorname>",
+    "lastName": "<nachname>",
+    "language": "de"
+  }'
+```
+
+Der Erstadmin bekommt eine Einladung per E-Mail, sofern das Mailing aktiviert ist. Er setzt dort sein Passwort.
+
+> **Screenshot-Platzhalter:** E-Mail mit Einladung zum Setzen des Passworts.
+
+### 3. Weitere Nutzer anlegen
+
+Der Aufruf braucht ein Access-Token eines Kontoverwalters. Ohne `account:create` kommt `403 Forbidden`.
+
+```bash
+curl -sS -X POST "https://<domain>/api/accounts/" \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "<benutzername>",
+    "emailAddress": "<adresse@example.org>",
+    "firstName": "<vorname>",
+    "lastName": "<nachname>",
+    "language": "de",
+    "groups": ["veo-write-access"],
+    "accessGroups": [],
+    "enabled": true
+  }'
+```
+
+- `groups: ["veo-write-access"]` gibt Schreibrechte. Ohne diese Gruppe ist der Nutzer lesend.
+- Die API vergibt nur `veo-write-access`. Kontoverwalter und Lizenz-Admins müssen manuell zugeordnet werden (Abschnitt 4).
+- `enabled: false` legt den Nutzer deaktiviert an. Das Limit zählt nur aktive Nutzer.
+
+### 4. Admins manuell zuordnen (Keycloak-Admin-Konsole)
+
+Gruppen für Kontoverwalter und Lizenz-Admins vergibt die API nicht. Das passiert in der Admin-Konsole im Realm `verinice-veo`:
+
+1. **Users** → den Benutzer öffnen → **Groups** → **Join Group**.
+2. Gewünschte Gruppe wählen:
+   - `veo-userclass/veo-accountmanagers` für Kontoverwalter
+   - `veo-userclass/veo-admin` für Lizenz-Admins (nur nach bewusster Entscheidung, siehe Sicherheit)
+3. Zusätzlich muss der Benutzer genau eine Mandanten-Gruppe `veo_client:<UUID>` haben. Die Gruppe legt Schritt 1 automatisch an, samt Attributen `maxUsers` und `maxUnits`. Den Nutzer dieser Gruppe zuordnen, die Gruppe nicht umbenennen.
+4. Danach neu anmelden. Ein altes Token behält die alten Gruppen.
+
+> **Screenshot-Platzhalter:** Users → Groups → Join Group mit der Gruppe `veo-accountmanagers`.
+
+### Notfallweg: Benutzer manuell anlegen
+
+Nur, wenn die API nicht erreichbar ist. Checkliste:
+
+- [ ] Benutzer in Keycloak anlegen (Realm `verinice-veo`)
+- [ ] Genau eine Gruppe `veo_client:<UUID>` zuordnen
+- [ ] Gruppe `veo-userclass/veo-user` zuordnen (wird als Default-Gruppe ohnehin vergeben, prüfen)
+- [ ] Bei Schreibrechten `veo-userclass/veo-write-access` zuordnen
+- [ ] Nutzerlimit des Mandanten prüfen (Attribut `maxUsers` der Mandanten-Gruppe)
+- [ ] Anmeldung testen
+
+### Sicherheit
+
+- **Initial-Schlüssel:** `VEO_ACCOUNTS_AUTH_APIKEYS_CLIENTINIT` ist ein Geheimnis. Er schützt `POST /clients` und `POST /initial`. Nach dem Anlegen der Mandanten ändern und `veo-accounts` neu erstellen. Der Default `3` aus dem Quellcode darf nie gelten.
+- **Lizenz-Admins:** Die Gruppe `veo-admin` darf Lizenzschlüssel setzen. Vergeben Sie sie nur an Betreiber.
+- **Mandantenlimit:** `maxUsers` begrenzt aktive Nutzer. Wer es erhöht, muss es wissen.
+
 ## Realm-Änderungen
 
 Änderungen an Clients oder Rollen in der Admin-Konsole bleiben in der Datenbank. Die Vorlage im Repo wird beim Start nur importiert, wenn der Realm noch fehlt. Änderungen an der Vorlage wirken daher nicht auf einen bestehenden Realm.
