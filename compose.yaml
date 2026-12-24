@@ -84,7 +84,7 @@ services:
     restart: unless-stopped
 
   postgres:
-    image: postgres:18.6
+    image: postgres:18.7
     environment:
       POSTGRES_DB: veo
       POSTGRES_USER: ${POSTGRES_USER:?set in .env}
