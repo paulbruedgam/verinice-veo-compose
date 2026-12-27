@@ -55,6 +55,8 @@ Jede Änderung am Repo durchläuft in GitHub Actions:
 | Wöchentlicher Scan | Trivy und Cosign | Prüft die aktuell veröffentlichten Images |
 | Upstream-Check | Wöchentlicher Workflow | Meldet neue Upstream-Versionen |
 
+Befristete Ausnahmen für den Image-Scan stehen mit Begründung und Ablaufdatum in `deploy/trivy/ausnahmen.yaml`. Nach dem Ablauf bricht der Scan wieder ab. Die SARIF-Ergebnisse bleiben ungefiltert.
+
 Die Signatur lässt sich prüfen:
 
 ```bash
