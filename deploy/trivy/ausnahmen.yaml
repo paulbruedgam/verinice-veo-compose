@@ -1,0 +1,14 @@
+# Befristete Ausnahmen fuer das Trivy-Gate (Build images und Weekly image scan).
+# Gilt nur fuer den abbrechenden Tabellenlauf. SARIF-Lauf und SBOM bleiben ungefiltert,
+# damit die Funde im Security-Tab sichtbar bleiben.
+# Jede Ausnahme braucht: CVE, genaue Paketversion (purl), Ablaufdatum, Begruendung.
+vulnerabilities:
+  - id: CVE-2026-118028
+    purls:
+      - pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.27
+    # Letzter gueltiger Tag: 15.01.2027. Trivy wertet das Datum als 00:00 UTC, daher der Folgetag.
+    expired_at: 2027-01-16
+    statement: >-
+      Tomcat 11.0.27 kommt ueber Spring Boot 4.2.0 aus den SerNet-Diensten. Behoben mit
+      Spring Boot 4.2.1 (Tomcat 11.0.30), upstream noch nicht uebernommen. Betroffen ist das
+      RewriteValve, das in den fuenf Diensten nicht verwendet wird.
