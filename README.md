@@ -128,8 +128,8 @@ docker compose exec postgres psql -U "$POSTGRES_USER" -d veo -c 'CREATE DATABASE
 ## Versionen und Pins
 
 - Anwendungen: Tags in `versions.env` und Submodule auf denselben Tag.
-- Infrastruktur: `postgres:18.6`, `rabbitmq:4.4.2` (ohne Management-Plugin), `quay.io/keycloak/keycloak:26.8.3`.
-- **PostgreSQL 17 → 18:** Das Volume `pgdata` ist auf `/var/lib/postgresql` gemountet (Vorgabe ab PostgreSQL 18). Ein Volume aus PostgreSQL 17 startet mit 18 nicht. Vor einem Update mit Daten `pg_dumpall` oder `pg_upgrade` nutzen.
+- Infrastruktur: `postgres:16.16`, `rabbitmq:4.4.2` (ohne Management-Plugin), `quay.io/keycloak/keycloak:26.8.3`.
+- **PostgreSQL 16:** Entspricht der Version, mit der SerNet testet. Die Daten liegen im Volume `pgdata16`. Wer vorher PostgreSQL 18 genutzt hat, muss die Daten umziehen, siehe [Betrieb](docs/operations.md#umzug-von-postgresql-18-auf-16).
 - Base-Images der eigenen Dockerfiles: `gcr.io/distroless/java25-debian13:nonroot` (Digest gepinnt, identisch zu den Upstream-Images).
 - GitHub Actions sind auf Commit-SHAs gepinnt. Dependabot pflegt die Pins (`.github/dependabot.yml`).
 
@@ -190,7 +190,7 @@ Dieser Stack ist für Tests gebaut. Vor einem Betrieb mit echten Daten ist minde
   Start prüfen (Keycloak-Log und Client `veo-on-premise`).
 - **Anderer Reverse Proxy:** Möglich. Die Routen stehen in der Tabelle oben, die Präfixe werden vom Proxy entfernt.
   Die Labels in `compose.yaml` müssten dann nach der Konfiguration des Proxys angepasst werden.
-- **Backups** für die Volumes `pgdata`, `letsencrypt` und die Keycloak-Daten.
+- **Backups** für die Volumes `pgdata16`, `letsencrypt` und die Keycloak-Daten.
 - **Secrets:** Passwörter in der `.env` rotieren. Die `.env` nie committen.
 - **Images öffentlich oder mit Login:** Die GHCR-Pakete müssen auf dem Server ladbar sein.
 
