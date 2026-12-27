@@ -28,7 +28,7 @@ x-veo-public: &veo-public
 services:
   docker-socket-proxy:
     # Liest nur Container- und Netzwerk-Informationen fuer Traefik. Kein direkter Socket-Zugriff fuer Traefik.
-    image: tecnativa/docker-socket-proxy:v0.4.1
+    image: tecnativa/docker-socket-proxy:3.4
     environment:
       CONTAINERS: 1
       NETWORKS: 1
@@ -120,7 +120,7 @@ services:
     restart: unless-stopped
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.3
+    image: quay.io/keycloak/keycloak:26.8.4-2
     command: start-dev --import-realm
     environment:
       <<: *veo-public
