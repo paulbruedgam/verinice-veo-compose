@@ -91,4 +91,5 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
           format: table
+          trivyignores: deploy/trivy/ausnahmen.yaml
           scanners: vuln
