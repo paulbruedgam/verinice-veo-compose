@@ -42,7 +42,7 @@ Wichtige Daten liegen in Volumes:
 
 | Volume | Inhalt |
 |---|---|
-| `pgdata` | Alle Datenbanken: veo, Keycloak, veo-history, veo-forms |
+| `pgdata16` | Alle Datenbanken: veo, Keycloak, veo-history, veo-forms |
 | `letsencrypt` | Zertifikate und ACME-Konto (nur Produktion) |
 
 Ein Datenbank-Dump ist der sicherste Weg:
@@ -54,6 +54,71 @@ docker compose exec postgres sh -c 'pg_dumpall -U "$POSTGRES_USER"' > backup-$(d
 Den Dump außerhalb des Servers ablegen und die `.env` getrennt sichern. Die `.env` enthält alle Passwörter und Secrets. Ohne sie passen die wiederhergestellten Dienste nicht zur Datenbank.
 
 Die Wiederherstellung testen, bevor sie gebraucht wird.
+
+## Umzug von PostgreSQL 18 auf 16
+
+Nur nötig, wenn die Installation bisher mit PostgreSQL 18 lief. Das Datenverzeichnis von 18 läuft nicht unter 16, die Daten ziehen deshalb per Dump um. Während des Umzugs ist die Anwendung nicht erreichbar.
+
+> **Reihenfolge beachten:** Die Schritte 1 bis 3 laufen vor dem `git pull`. Startet der neue Stand ohne Umzug, legen die Dienste eine leere Datenbank an. Die alten Daten bleiben dabei im Volume `pgdata` erhalten.
+
+1. Im Repo-Verzeichnis die Compose-Dateien festlegen. Lokal ohne Produktions-Overlay nur `compose.yaml` angeben:
+
+   ```bash
+   export COMPOSE_FILE=compose.yaml:compose.prod.yaml
+   ```
+
+2. Alle Dienste stoppen und nur die Datenbank starten:
+
+   ```bash
+   docker compose stop
+   docker compose up -d --wait postgres
+   docker compose exec -T postgres postgres --version   # muss 18.x zeigen
+   ```
+
+3. Jede Datenbank einzeln sichern. Der Ordner enthält danach alle Daten und gehört nicht ins Git:
+
+   ```bash
+   mkdir -m 700 ../veo-umzug
+   for db in veo veo-history veo-forms keycloak; do
+     docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" --no-owner --no-privileges -d "$1"' _ "$db" \
+       > "../veo-umzug/$db.sql" || echo "FEHLER: $db"
+   done
+   tail -n 5 ../veo-umzug/*.sql   # jede Datei muss "PostgreSQL database dump complete" enthalten
+   ```
+
+   Bei einem Fehler hier abbrechen. Eine Kopie der Dumps außerhalb des Servers ablegen.
+
+4. Neuen Stand holen und nur PostgreSQL 16 starten:
+
+   ```bash
+   docker compose down
+   git pull --ff-only
+   docker compose up -d --wait postgres
+   docker compose exec -T postgres postgres --version   # muss 16.x zeigen
+   docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d veo -l'   # veo, veo-history, veo-forms, keycloak
+   ```
+
+5. Daten einspielen. `transaction_timeout` kennt PostgreSQL 16 nicht, die Zeile wird deshalb entfernt:
+
+   ```bash
+   for db in veo veo-history veo-forms keycloak; do
+     sed '/^SET transaction_timeout/d' "../veo-umzug/$db.sql" |
+       docker compose exec -T postgres sh -c 'psql -q -v ON_ERROR_STOP=1 --single-transaction -U "$POSTGRES_USER" -d "$1"' _ "$db" \
+       > /dev/null && echo "OK: $db" || echo "FEHLER: $db"
+   done
+   ```
+
+6. Erst wenn alle vier Datenbanken `OK` melden, die übrigen Dienste starten:
+
+   ```bash
+   docker compose up -d
+   ```
+
+7. Anmeldung, Mandanten und einige Objekte prüfen.
+
+**Zurück auf 18:** `docker compose down`, den vorherigen Commit auschecken und `docker compose up -d` ausführen. Das alte Volume `pgdata` ist unverändert. Änderungen seit dem Umzug fehlen dort.
+
+**Aufräumen:** Das alte Volume und die Dumps erst löschen, wenn der Betrieb stabil läuft und ein neues Backup existiert.
 
 ## Admin-Zugang
 

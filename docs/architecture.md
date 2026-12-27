@@ -68,7 +68,7 @@ Der Docker-Socket wird nie direkt in Traefik eingebunden. Der Socket-Proxy liefe
 
 | Volume | Inhalt |
 |---|---|
-| `pgdata` | Datenbanken (Postgres 18, Mount unter `/var/lib/postgresql`) |
+| `pgdata16` | Datenbanken (Postgres 16, Mount unter `/var/lib/postgresql/data`) |
 | `letsencrypt` | Zertifikate und ACME-Konto (nur Produktion) |
 
 ## Images und Versionen

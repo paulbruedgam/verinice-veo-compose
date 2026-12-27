@@ -178,15 +178,11 @@ docker compose -f compose.yaml -f compose.prod.yaml logs traefik | grep -i acme
 
 ## Datenbank
 
-### Postgres 18 startet nicht mit dem Volume unter `/var/lib/postgresql/data`
+### Nach dem Wechsel auf Postgres 16 fehlen alle Daten
 
-**Ursache:** Postgres 18 erwartet das Volume unter `/var/lib/postgresql`, nicht unter `/var/lib/postgresql/data`.
+**Ursache:** Postgres 16 nutzt das neue Volume `pgdata16` und startet leer. Die bisherigen Daten liegen unverändert im alten Volume `pgdata`.
 
-**Lösung:** Den Mount in `compose.yaml` korrigieren, siehe aktuellen Stand im Repo.
-
-### Daten fehlen nach einem Update von Postgres 17 auf 18
-
-Die Datenverzeichnisse von Postgres 17 und 18 sind nicht kompatibel. Ein Upgrade braucht `pg_upgrade` oder einen Dump und Restore. Vorher immer ein Backup erstellen.
+**Lösung:** Dienste stoppen und die Daten übernehmen, siehe [Umzug von PostgreSQL 18 auf 16](operations.md#umzug-von-postgresql-18-auf-16).
 
 ### Keycloak startet, aber die Datenbank fehlt
 
