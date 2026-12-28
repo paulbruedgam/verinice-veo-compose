@@ -179,6 +179,11 @@ curl -sS -X POST "https://<domain>/api/accounts/clients" \
   }'
 ```
 
+Voraussetzungen:
+
+- Eine gültige Lizenz ist hinterlegt, oder der [Developer-Mode](configuration.md#lizenzprüfung-und-developer-mode) ist für Tests aktiv. Sonst kommt `403`.
+- Die Domain-Vorlage ist vorher in `veo-rest` importiert. Fehlt sie, entsteht der Mandant ohne diese Domain, und im Log steht nur `Default domain template … not found`. Nach dem Import die Domain mit `PUT /clients/<client-uuid>` und demselben Body nachziehen.
+
 Die Antwort enthält die UUID des Mandanten. Sie wird für alle weiteren Schritte gebraucht.
 
 ### 2. Erstadmin anlegen

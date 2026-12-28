@@ -165,6 +165,9 @@ services:
     image: ${REGISTRY:-ghcr.io/paulbruedgam}/veo-backend:${VEO_BACKEND_VERSION:-local}
     environment:
       <<: *veo-public
+      # Pflicht fuer Mandanten-Provisionierung (client_change) und Event-Versand an Forms, History und Accounts.
+      # Laut Upstream nur in einer Instanz aktivieren: veo-rest mit diesem Profil nicht skalieren.
+      SPRING_PROFILES_ACTIVE: background-tasks
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/veo
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
@@ -320,6 +323,11 @@ services:
       VEO_ACCOUNTS_KEYCLOAK_CLIENTS_SERVICE_SECRET: ${VEO_ACCOUNTS_KEYCLOAK_CLIENTS_SERVICE_SECRET:?set in .env}
       # API-Key fuer POST /clients und POST /initial. Ohne eigenen Wert greift der Default "3" aus application.properties.
       VEO_ACCOUNTS_AUTH_APIKEYS_CLIENTINIT: ${VEO_ACCOUNTS_AUTH_APIKEYS_CLIENTINIT:?set in .env}
+      # Lizenzpruefung: Zugriff auf veo-rest. Muessen dieselben Werte sein wie VEO_API_KEYS_* bei veo-rest.
+      VEO_ACCOUNTS_VEO_SYSTEMMESSAGESAPIKEY: ${VEO_API_KEYS_SYSTEM_MESSAGES:?set in .env}
+      VEO_ACCOUNTS_VEO_UNITCOUNTAPIKEY: ${VEO_API_KEYS_UNIT_COUNT:?set in .env}
+      # true schaltet die Lizenzpruefung ab. Nur fuer Tests, nicht fuer den Produktivbetrieb.
+      VEO_ACCOUNTS_DEVELOPER_MODE_ENABLED: ${VEO_ACCOUNTS_DEVELOPER_MODE_ENABLED:-false}
     volumes:
       - ./deploy/config/accounts.properties:/app/config/application.properties:ro
     labels:
@@ -332,6 +340,8 @@ services:
       rabbitmq:
         condition: service_healthy
       keycloak:
+        condition: service_started
+      veo-rest:
         condition: service_started
     networks:
       - edge

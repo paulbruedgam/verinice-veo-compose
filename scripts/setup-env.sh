@@ -86,6 +86,14 @@ if [[ -z "$accounts_secret" || "$accounts_secret" == "$PLACEHOLDER" ]]; then
   echo "         Nach dem Realm-Import das Secret von Client 'veo-accounts' in Keycloak auslesen und eintragen." >&2
 fi
 
+# Developer-Mode: Standard false, Warnung bei true
+if [[ -z "$(get_kv VEO_ACCOUNTS_DEVELOPER_MODE_ENABLED)" ]]; then
+  set_kv VEO_ACCOUNTS_DEVELOPER_MODE_ENABLED false
+fi
+if [[ "$(get_kv VEO_ACCOUNTS_DEVELOPER_MODE_ENABLED)" != "false" ]]; then
+  echo "WARNUNG: VEO_ACCOUNTS_DEVELOPER_MODE_ENABLED ist nicht 'false'. Die Lizenzpruefung ist abgeschaltet, nur fuer Tests verwenden." >&2
+fi
+
 acme_mail="$(get_kv VEO_ACME_EMAIL)"
 if [[ -z "$acme_mail" || "$acme_mail" == *example.de ]]; then
   echo "HINWEIS: VEO_ACME_EMAIL ist nicht gesetzt oder Beispielwert. Fuer compose.prod.yaml nötig." >&2
