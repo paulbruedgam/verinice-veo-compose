@@ -47,8 +47,8 @@ Diese Werte müssen gesetzt sein, sonst startet der jeweilige Dienst nicht:
 
 | Variable | Dienst | Bedeutung |
 |---|---|---|
-| `VEO_API_KEYS_UNIT_COUNT` | veo-rest | API-Key für Admin-Endpunkt |
-| `VEO_API_KEYS_SYSTEM_MESSAGES` | veo-rest | API-Key für Systemnachrichten |
+| `VEO_API_KEYS_UNIT_COUNT` | veo-rest, veo-accounts | API-Key für die Abfrage der Unit-Anzahl (Lizenzprüfung) |
+| `VEO_API_KEYS_SYSTEM_MESSAGES` | veo-rest, veo-accounts | API-Key für Systemnachrichten (Lizenzhinweise) |
 | `VEO_API_KEYS_DOMAIN_TEMPLATE_UPLOAD` | veo-rest | API-Key für Domain-Vorlagen |
 | `VEO_API_KEYS_CREATE_DOMAINS` | veo-rest | API-Key zum Anlegen von Domains |
 | `VEO_ETAG_SALT` | veo-rest | Salt für ETags |
@@ -58,6 +58,30 @@ Diese Werte müssen gesetzt sein, sonst startet der jeweilige Dienst nicht:
 | `VEO_ACCOUNTS_AUTH_APIKEYS_CLIENTINIT` | veo-accounts | API-Key für `POST /clients` und `POST /initial`. Pflicht. |
 
 Alle API-Keys und Salts erzeugt das Setup-Skript zufällig. Das Client-Secret kommt aus Keycloak, siehe unten.
+
+### Lizenzprüfung und Developer-Mode
+
+| Variable | Dienst | Standard | Bedeutung |
+|---|---|---|---|
+| `VEO_ACCOUNTS_DEVELOPER_MODE_ENABLED` | veo-accounts | `false` | `true` schaltet die Lizenzprüfung ab. Nur für Tests. |
+
+`veo-accounts` prüft die Lizenz beim Start und danach stündlich:
+
+- **Keine, abgelaufene oder überschrittene Lizenz:** Die Gruppe `veo-write-access` verliert die Rolle `veo-write`. Alle Benutzer können dann nur noch lesen. Ohne Lizenz antwortet `POST /clients` mit `403`.
+- **Developer-Mode:** Die Prüfung entfällt, die Rolle wird wieder gesetzt, und die Oberfläche zeigt eine Warnung an.
+
+Nach dem Umschalten:
+
+1. `docker compose up -d veo-accounts` ausführen (in Produktion mit beiden Compose-Dateien).
+2. Neu anmelden. Ein altes Token behält die alten Rollen.
+
+Der Weg zurück auf `false` ohne gültige Lizenz macht das System schreibgeschützt.
+
+Ist `veo-rest` beim Start von `veo-accounts` noch nicht bereit, schlägt die erste Prüfung fehl. Die nächste folgt erst nach einer Stunde. `docker compose restart veo-accounts` löst sie sofort aus.
+
+### Spring-Profil `background-tasks`
+
+`compose.yaml` setzt das Profil fest bei `veo-rest`. Ohne das Profil verarbeitet das Backend keine Mandanten-Nachrichten und versendet keine Events. `veo-rest` darf damit nur in einer Instanz laufen.
 
 ### Images
 
